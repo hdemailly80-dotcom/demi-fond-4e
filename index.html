@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>EPS Demi-Fond</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Segoe UI',sans-serif;background:#fff;color:#222;min-height:100vh;overflow-x:hidden;}
+h1{text-align:center;color:#1565c0;font-size:1.3em;margin-bottom:10px;}
+h2{color:#1565c0;font-size:1.05em;margin-bottom:6px;}
+.screen{display:none;padding:12px;max-width:1100px;margin:0 auto;}
+.screen.active{display:block;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.card{background:#f0f4ff;border-radius:10px;padding:12px;border:1px solid #c5cae9;}
+label{display:block;font-size:.82em;font-weight:600;margin-bottom:2px;color:#333;}
+input[type=text],input[type=number]{width:100%;padding:7px 9px;border:1px solid #90a4ae;border-radius:6px;font-size:.95em;background:#fff;}
+input:focus{outline:2px solid #1565c0;}
+.btn{display:inline-block;padding:9px 18px;border:none;border-radius:8px;font-size:.95em;font-weight:700;cursor:pointer;transition:background .15s;}
+.btn-primary{background:#1565c0;color:#fff;}
+.btn-success{background:#2e7d32;color:#fff;}
+.btn-danger{background:#c62828;color:#fff;}
+.btn-warning{background:#f57f17;color:#fff;}
+.btn-gray{background:#546e7a;color:#fff;}
+.btn-stop{background:#37474f;color:#fff;}
+.btn-restore{background:#6a1b9a;color:#fff;}
+.btn-big{font-size:1.2em;padding:14px 24px;border-radius:10px;}
+.btn-plot{font-size:1.5em;padding:12px 20px;border-radius:12px;min-width:100px;}
+.center{text-align:center;}
+.mt{margin-top:10px;}
+.mt2{margin-top:18px;}
+.race-header{background:#1565c0;color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+.race-header .rname{font-size:1.15em;font-weight:700;}
+.timer-big{font-size:3em;font-weight:700;color:#1565c0;text-align:center;letter-spacing:2px;margin:4px 0;}
+.seq-info{text-align:center;font-size:.9em;color:#555;margin-bottom:4px;}
+.plots-big{font-size:2.6em;font-weight:700;color:#2e7d32;text-align:center;}
+.plots-target{text-align:center;font-size:.9em;color:#555;margin-bottom:6px;}
+.penalty-count{text-align:center;font-size:.95em;color:#c62828;margin-bottom:6px;}
+.plot-btns{display:flex;gap:8px;justify-content:center;margin:6px 0;flex-wrap:wrap;}
+.summary-table{width:100%;border-collapse:collapse;margin-top:8px;}
+.summary-table th{background:#1565c0;color:#fff;padding:7px 9px;font-size:.82em;}
+.summary-table td{padding:6px 9px;border-bottom:1px solid #e0e0e0;font-size:.82em;}
+.summary-table tr:nth-child(even) td{background:#f5f5f5;}
+.ok{color:#2e7d32;font-weight:700;}
+.nok{color:#c62828;font-weight:700;}
+.section-sep{border:none;border-top:1px solid #e0e0e0;margin:12px 0;}
+.ready-box{background:#e8f5e9;border:2px solid #2e7d32;border-radius:12px;padding:18px;text-align:center;margin:16px auto;max-width:460px;}
+.ready-box p{font-size:1.05em;margin-bottom:12px;}
+.badge{display:inline-block;background:#fff;color:#1565c0;border-radius:20px;padding:2px 10px;font-size:.8em;font-weight:700;}
+.landscape-warn{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+.landscape-warn p{font-size:1.1em;color:#1565c0;text-align:center;}
+@media (orientation:portrait){.landscape-warn{display:flex;}}
+.speed-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px;}
+.extra-zone{background:#fff3e0;border:1px solid #ffb300;border-radius:8px;padding:10px;margin-top:8px;text-align:center;}
+.race-layout{display:grid;grid-template-columns:1fr 320px;gap:14px;align-items:start;}
+.diag-panel{background:#f8f9fa;border:1px solid #ddd;border-radius:10px;padding:10px;}
+.diag-panel h3{font-size:.85em;color:#555;text-align:center;margin-bottom:8px;}
+.diag-nodata{text-align:center;color:#aaa;font-size:.85em;padding:20px 0;}
+.courses-setup{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.course-input{display:flex;align-items:center;gap:6px;}
+.course-input label{margin:0;white-space:nowrap;}
+.note-box{background:#fff8e1;border:2px solid #f57f17;border-radius:10px;padding:14px;margin-top:12px;}
+.note-box .score{font-size:2.2em;font-weight:700;color:#1565c0;text-align:center;margin:6px 0;}
+.prof-alert{color:#c62828;font-weight:700;font-size:1.1em;text-align:center;margin:8px 0;}
+.note-explain{font-size:.85em;color:#333;margin-top:6px;line-height:1.5;}
+.restore-banner{background:#f3e5f5;border:2px solid #6a1b9a;border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.restore-banner span{font-size:.9em;color:#4a148c;}
+.save-indicator{position:fixed;bottom:8px;right:10px;background:#e8f5e9;border:1px solid #2e7d32;border-radius:20px;padding:4px 12px;font-size:.75em;color:#2e7d32;font-weight:700;opacity:0;transition:opacity .4s;z-index:100;}
+.search-row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:10px;}
+.search-row .field{flex:1;min-width:160px;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:16px;}
+.modal-bg.active{display:flex;}
+.modal-card{background:#fff;border-radius:14px;padding:18px 20px;max-width:760px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.25);}
+.modal-card h2{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.hist-block{background:#f0f4ff;border:1px solid #c5cae9;border-radius:10px;padding:10px 12px;margin-top:10px;}
+.hist-date{font-weight:700;color:#1565c0;font-size:.95em;margin-bottom:4px;}
+.hist-table{width:100%;border-collapse:collapse;margin-top:4px;}
+.hist-table th{background:#1565c0;color:#fff;padding:5px 7px;font-size:.78em;text-align:left;}
+.hist-table td{padding:5px 7px;border-bottom:1px solid #e0e0e0;font-size:.8em;}
+.hist-empty{text-align:center;color:#888;padding:18px 0;}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid #c5cae9;border-top-color:#1565c0;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<div class="landscape-warn">
+  <p>📱 Veuillez passer en mode <strong>paysage</strong> pour utiliser cette application.</p>
+</div>
+<div class="save-indicator" id="saveIndicator">💾 Sauvegardé</div>
+
+<div class="modal-bg" id="historyModal">
+  <div class="modal-card">
+    <h2><span id="historyTitle">Historique des performances</span>
+      <button class="btn btn-gray" onclick="closeHistory()" style="padding:6px 14px">✕ Fermer</button>
+    </h2>
+    <div id="historyContent"><div class="hist-empty">Saisissez un pseudo puis cliquez sur Rechercher.</div></div>
+  </div>
+</div>
+
+<!-- S1 -->
+<div class="screen active" id="s1">
+  <h1>🏃 EPS Demi-Fond — Saisie des coureurs</h1>
+  <div id="restoreBanner" style="display:none" class="restore-banner">
+    <span id="restoreInfo"></span>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-restore" onclick="restoreSession()">🔄 Restaurer la séance</button>
+      <button class="btn btn-gray" onclick="dismissRestore()">✕ Ignorer</button>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Coureur 1</h2>
+      <label>Pseudo</label><input type="text" id="c1nom" placeholder="Ex: TigreBleu42">
+      <label class="mt">Classe</label><input type="text" id="c1classe" placeholder="Ex: 4ème A">
+      <label class="mt">VMA (km/h)</label><input type="number" id="c1vma" placeholder="Ex: 12" min="6" max="22" step="0.5">
+      <div class="search-row">
+        <button class="btn btn-gray" style="width:100%" onclick="openHistory(1)">🔍 Rechercher mes performances</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Coureur 2</h2>
+      <label>Pseudo</label><input type="text" id="c2nom" placeholder="Ex: PantherViolette7">
+      <label class="mt">Classe</label><input type="text" id="c2classe" placeholder="Ex: 4ème A">
+      <label class="mt">VMA (km/h)</label><input type="number" id="c2vma" placeholder="Ex: 11" min="6" max="22" step="0.5">
+      <div class="search-row">
+        <button class="btn btn-gray" style="width:100%" onclick="openHistory(2)">🔍 Rechercher mes performances</button>
+      </div>
+    </div>
+  </div>
+  <div class="center mt2"><button class="btn btn-primary btn-big" onclick="goS2()">Suivant →</button></div>
+</div>
+
+<!-- S2 -->
+<div class="screen" id="s2">
+  <h1>⚙️ Configuration de la séance</h1>
+  <div class="card">
+    <label>Nombre de courses (hors fractionné final)</label>
+    <input type="number" id="nbCourses" placeholder="Ex: 2" min="1" max="10" style="max-width:110px">
+    <div id="durationsZone" class="mt"></div>
+    <hr class="section-sep">
+    <label>Fractionné final — nombre de répétitions (1 min chacune)</label>
+    <input type="number" id="nbFrac" placeholder="Ex: 4" min="1" max="20" style="max-width:110px">
+  </div>
+  <div class="center mt2">
+    <button class="btn btn-gray" onclick="goS1()">← Retour</button>
+    <button class="btn btn-primary btn-big" style="margin-left:10px" onclick="goS3()">Suivant →</button>
+  </div>
+</div>
+
+<!-- S3 -->
+<div class="screen" id="s3">
+  <h1>🎯 Vitesses choisies</h1>
+  <div id="speedZone"></div>
+  <div class="center mt2">
+    <button class="btn btn-gray" onclick="goS2()">← Retour</button>
+    <button class="btn btn-primary btn-big" style="margin-left:10px" onclick="startSession()">Démarrer →</button>
+  </div>
+</div>
+
+<!-- S4 -->
+<div class="screen" id="s4">
+  <div class="ready-box">
+    <p id="readyMsg"></p>
+    <button class="btn btn-success btn-big" onclick="launchRace()">▶ Je suis prêt !</button>
+  </div>
+</div>
+
+<!-- S5 -->
+<div class="screen" id="s5">
+  <div class="race-header">
+    <span class="rname" id="raceTitle"></span>
+    <span id="raceSubtitle"></span>
+    <span id="seqBadge" class="badge"></span>
+  </div>
+  <div class="race-layout">
+    <div>
+      <div class="timer-big" id="timerDisplay">01:30</div>
+      <div class="seq-info" id="seqInfo"></div>
+      <div class="plots-big" id="plotsDisplay">0</div>
+      <div class="plots-target" id="plotsTarget"></div>
+      <div class="penalty-count" id="penaltyDisplay">Pénalités : 0</div>
+      <div class="plot-btns">
+        <button class="btn btn-danger btn-plot" onclick="removePenalty()">➖ Péna</button>
+        <button class="btn btn-warning btn-plot" onclick="removePlot()">➖ Plot</button>
+        <button class="btn btn-success btn-plot" onclick="addPlot()">➕ Plot</button>
+        <button class="btn btn-danger btn-plot" onclick="addPenalty()">➕ Péna</button>
+      </div>
+      <div class="center mt">
+        <button class="btn btn-stop btn-big" onclick="stopRace()">⏹ Terminer la course</button>
+      </div>
+      <div id="extraMetersZone" class="extra-zone mt" style="display:none">
+        <label style="display:inline">Mètres supplémentaires (0-24) : </label>
+        <input type="number" id="extraMeters" min="0" max="24" style="width:70px;display:inline-block;margin:0 8px">
+        <button class="btn btn-primary" onclick="confirmExtra()">OK</button>
+      </div>
+    </div>
+    <div class="diag-panel">
+      <h3 id="diagTitle">Bilan précédent</h3>
+      <div id="diagContent"><div class="diag-nodata">Aucune donnée</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- S6 -->
+<div class="screen" id="s6">
+  <h1 id="recapTitle"></h1>
+  <div id="recapContent"></div>
+  <div class="center mt2" id="nextBtnZone"></div>
+</div>
+
+<!-- S7 -->
+<div class="screen" id="s7">
+  <h1>🏆 Récapitulatif final</h1>
+  <div class="grid2">
+    <div><h2 id="finalC1Name"></h2><div id="finalC1"></div></div>
+    <div><h2 id="finalC2Name"></h2><div id="finalC2"></div></div>
+  </div>
+  <div class="center mt2">
+    <button class="btn btn-success btn-big" id="btnSaveSheet" onclick="saveSessionToSheets()">📤 Enregistrer dans le Google Sheets</button>
+    <button class="btn btn-primary btn-big" style="margin-left:10px" onclick="exportCSV()">💾 Exporter CSV</button>
+    <button class="btn btn-danger btn-big" style="margin-left:10px" onclick="clearSave()">🗑 Effacer la sauvegarde</button>
+  </div>
+  <div class="center mt" id="saveSheetStatus"></div>
+</div>
+
+<script>
+const SAVE_KEY='eps_demifond_save';
+
+// ⚠️ Remplacer par l'URL de déploiement du Google Apps Script (se termine par /exec)
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbyetcaYgSnkuUAs9kaBXE6V2moLHolV3e5-vY3ENVGcW6gNTNmp4o3J5VdFfOma2KZ-/exec';
+
+// ===================== RECHERCHE HISTORIQUE =====================
+function openHistory(coureurNum){
+  let pseudo=v(coureurNum===1?'c1nom':'c2nom');
+  document.getElementById('historyTitle').textContent=pseudo?`Historique — ${pseudo}`:'Historique des performances';
+  document.getElementById('historyModal').classList.add('active');
+  let content=document.getElementById('historyContent');
+  if(!pseudo){
+    content.innerHTML='<div class="hist-empty">Veuillez saisir un pseudo dans le champ correspondant avant de rechercher.</div>';
+    return;
+  }
+  if(!SCRIPT_URL||SCRIPT_URL.indexOf('COLLER_ICI')===0){
+    content.innerHTML='<div class="hist-empty">⚠️ La connexion au Google Sheets n\'est pas encore configurée (URL du script manquante).</div>';
+    return;
+  }
+  content.innerHTML='<div class="hist-empty"><span class="spinner"></span>Recherche en cours…</div>';
+  fetchHistory(pseudo)
+    .then(data=>renderHistory(data,pseudo))
+    .catch(err=>{
+      content.innerHTML=`<div class="hist-empty">❌ Erreur lors de la recherche.<br><span style="font-size:.8em">${err}</span></div>`;
+    });
+}
+
+function closeHistory(){
+  document.getElementById('historyModal').classList.remove('active');
+}
+
+function fetchHistory(pseudo){
+  let url=SCRIPT_URL+'?pseudo='+encodeURIComponent(pseudo);
+  return fetch(url).then(r=>r.json());
+}
+
+function renderHistory(data,pseudo){
+  let content=document.getElementById('historyContent');
+  if(!data||data.success===false){
+    content.innerHTML=`<div class="hist-empty">❌ ${data&&data.error?data.error:'Erreur inconnue.'}</div>`;
+    return;
+  }
+  let results=data.results||[];
+  if(results.length===0){
+    content.innerHTML=`<div class="hist-empty">Aucune séance trouvée pour le pseudo « ${pseudo} ».</div>`;
+    return;
+  }
+  let html='';
+  results.forEach(res=>{
+    let durees=String(res.durees||'').split('|');
+    let vitesses=String(res.vitesses||'').split('|');
+    let objectifs=String(res.objectifs||'').split('|');
+    let penalites=String(res.penalites||'').split('|');
+    let notes=String(res.notes||'').split('|');
+    let nbCourses=Math.max(durees.length,vitesses.length,objectifs.length,penalites.length,notes.length);
+    html+=`<div class="hist-block"><div class="hist-date">📅 ${res.date}</div>`;
+    html+=`<table class="hist-table"><tr><th>Course</th><th>Durée</th><th>Vitesse réelle</th><th>Objectif atteint</th><th>Pénalités</th><th>Note</th></tr>`;
+    for(let i=0;i<nbCourses;i++){
+      html+=`<tr><td>Course ${i+1}</td><td>${durees[i]!==undefined?durees[i]+' min':'—'}</td><td>${vitesses[i]!==undefined?vitesses[i]+' km/h':'—'}</td><td>${objectifs[i]!==undefined?objectifs[i]:'—'}</td><td>${penalites[i]!==undefined?penalites[i]:'—'}</td><td>${notes[i]!==undefined?notes[i]:'—'}</td></tr>`;
+    }
+    html+=`</table></div>`;
+  });
+  content.innerHTML=html;
+}
+
+function buildSheetPayload(coureur){
+  let pseudo=coureur.nom;
+  let nonFrac=coureur.results.filter(r=>!r.isFrac);
+  if(!pseudo||nonFrac.length===0)return null;
+  let durees=nonFrac.map(r=>(r.dur/60)).join('|');
+  let vitesses=nonFrac.map(r=>r.realSpeed.toFixed(2)).join('|');
+  let objectifs=nonFrac.map(r=>{
+    let target=r.targetPlots;
+    if(!target)return '—';
+    let atteints=(r.seqPlotsCounts||[]).filter(p=>p>=target).length;
+    return `${atteints}/${r.totalSeqs}`;
+  }).join('|');
+  let penalites=nonFrac.map(r=>r.penalties).join('|');
+  let notes=nonFrac.map(r=>calcNote(r.totalRoadOuts,r.penalties,r.penaltyMarks).pts).join('|');
+  return {pseudo,durees,vitesses,objectifs,penalites,notes};
+}
+
+function postToSheet(payload){
+  return fetch(SCRIPT_URL,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'}, // évite le preflight CORS
+    body:JSON.stringify(payload)
+  }).then(r=>r.json());
+}
+
+function saveSessionToSheets(){
+  let statusEl=document.getElementById('saveSheetStatus');
+  let btn=document.getElementById('btnSaveSheet');
+
+  if(!SCRIPT_URL||SCRIPT_URL.indexOf('COLLER_ICI')===0){
+    statusEl.innerHTML='<span style="color:#c62828;font-weight:700">⚠️ La connexion au Google Sheets n\'est pas encore configurée (URL du script manquante).</span>';
+    return;
+  }
+
+  let payloads=[st.c[0],st.c[1]].map(buildSheetPayload).filter(p=>p!==null);
+  if(payloads.length===0){
+    statusEl.innerHTML='<span style="color:#c62828;font-weight:700">⚠️ Aucune course classique à enregistrer (fractionné exclu).</span>';
+    return;
+  }
+
+  btn.disabled=true;
+  btn.textContent='⏳ Enregistrement en cours…';
+  statusEl.innerHTML='';
+
+  let promises=payloads.map(p=>postToSheet(p).then(res=>({ok:res&&res.success,pseudo:p.pseudo,error:res&&res.error})).catch(err=>({ok:false,pseudo:p.pseudo,error:String(err)})));
+
+  Promise.all(promises).then(results=>{
+    btn.disabled=false;
+    btn.textContent='📤 Enregistrer dans le Google Sheets';
+    let allOk=results.every(r=>r.ok);
+    if(allOk){
+      statusEl.innerHTML='<span style="color:#2e7d32;font-weight:700">✅ Séance enregistrée dans le Google Sheets pour : '+results.map(r=>r.pseudo).join(' et ')+'.</span>';
+    } else {
+      let fails=results.filter(r=>!r.ok).map(r=>`${r.pseudo} (${r.error||'erreur inconnue'})`).join(', ');
+      statusEl.innerHTML=`<span style="color:#c62828;font-weight:700">❌ Échec pour : ${fails}</span>`;
+    }
+  });
+}
+
+// ===================== SAUVEGARDE =====================
+function saveState(){
+  try{
+    // On ne sauvegarde pas l'interval (non sérialisable)
+    let snap=JSON.parse(JSON.stringify({
+      c:st.c,nbCourses:st.nbCourses,durations:st.durations,nbFrac:st.nbFrac,
+      turns:st.turns,turnIdx:st.turnIdx,
+      cur:{...st.cur,interval:null},
+      currentScreen:document.querySelector('.screen.active')?.id||'s1',
+      savedAt:Date.now()
+    }));
+    localStorage.setItem(SAVE_KEY,JSON.stringify(snap));
+    flashSave();
+  }catch(e){console.warn('Sauvegarde échouée',e);}
+}
+
+function flashSave(){
+  let el=document.getElementById('saveIndicator');
+  el.style.opacity='1';
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.style.opacity='0',1800);
+}
+
+function loadSave(){
+  try{
+    let raw=localStorage.getItem(SAVE_KEY);
+    return raw?JSON.parse(raw):null;
+  }catch(e){return null;}
+}
+
+function clearSave(){
+  localStorage.removeItem(SAVE_KEY);
+  alert('Sauvegarde effacée.');
+}
+
+// ===================== RESTAURATION =====================
+function checkRestoreBanner(){
+  let snap=loadSave();
+  if(!snap)return;
+  let d=new Date(snap.savedAt);
+  let dateStr=d.toLocaleDateString('fr-FR')+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  let c1=snap.c&&snap.c[0]?snap.c[0].nom:'?';
+  let c2=snap.c&&snap.c[1]?snap.c[1].nom:'?';
+  document.getElementById('restoreInfo').textContent=
+    `💾 Séance du ${dateStr} — ${c1} & ${c2} — Tour ${snap.turnIdx+1}/${snap.turns.length}`;
+  document.getElementById('restoreBanner').style.display='flex';
+}
+
+function dismissRestore(){
+  document.getElementById('restoreBanner').style.display='none';
+}
+
+function restoreSession(){
+  let snap=loadSave();
+  if(!snap){alert('Aucune sauvegarde trouvée.');return;}
+  // Restaurer l'état
+  st.c=snap.c;
+  st.nbCourses=snap.nbCourses;
+  st.durations=snap.durations;
+  st.nbFrac=snap.nbFrac;
+  st.turns=snap.turns;
+  st.turnIdx=snap.turnIdx;
+  st.cur={...snap.cur,interval:null};
+  sessionStarted=true;
+  document.getElementById('restoreBanner').style.display='none';
+
+  // Reprendre à l'écran sauvegardé
+  let scr=snap.currentScreen||'s4';
+  // Si on était en pleine course (s5), on repart sur l'écran "prêt" pour relancer proprement
+  if(scr==='s5'){
+    promptReady();
+  } else if(scr==='s6'){
+    // Reconstruire le récap depuis les données
+    st.turnIdx=snap.turnIdx; // déjà incrémenté lors du saveState post-recap
+    showRecapFromRestore();
+  } else {
+    show(scr);
+  }
+}
+
+function showRecapFromRestore(){
+  // On reaffiche le dernier récap disponible
+  // Chercher le dernier résultat enregistré
+  let lastRes=null,lastCi=-1;
+  let maxTurn=-1;
+  for(let ci=0;ci<2;ci++){
+    if(st.c[ci].results.length>0){
+      // find which turn corresponds
+      let r=st.c[ci].results[st.c[ci].results.length-1];
+      lastRes=r;lastCi=ci;
+    }
+  }
+  if(!lastRes){promptReady();return;}
+  // rebuild recap display
+  buildRecapHtml(lastCi,lastRes);
+  let nextZone=document.getElementById('nextBtnZone');
+  if(st.turnIdx>=st.turns.length){
+    nextZone.innerHTML=`<button class="btn btn-success btn-big" onclick="showFinalSummary()">Voir le récap final →</button>`;
+  } else {
+    nextZone.innerHTML=`<button class="btn btn-primary btn-big" onclick="promptReady()">Coureur suivant →</button>`;
+  }
+  show('s6');
+}
+
+// ===================== BEFOREUNLOAD =====================
+let sessionStarted=false;
+window.addEventListener('beforeunload',e=>{
+  if(sessionStarted){
+    saveState();
+    e.preventDefault();
+    e.returnValue='Des données de séance sont en cours. Quitter la page entraînera une perte des données.';
+    return e.returnValue;
+  }
+});
+
+// ===================== STATE =====================
+let st={
+  c:[
+    {nom:'',classe:'',vma:0,speeds:[],results:[]},
+    {nom:'',classe:'',vma:0,speeds:[],results:[]}
+  ],
+  nbCourses:0,durations:[],nbFrac:0,
+  turns:[],turnIdx:0,
+  cur:{plots:0,penalties:0,seqPlots:0,seqIdx:0,totalSeqs:0,
+       seqRoadOuts:[],seqPlotsCounts:[],timerSec:0,_seqDur:90,
+       interval:null,extraMeters:0,done:false,totalPlots:0,penaltyMarks:[]}
+};
+
+// ===================== NOTATION =====================
+function calcNote(totalRoadOuts,penalties,penaltyMarks){
+  let earlyPenalty=penaltyMarks&&penaltyMarks.some(p=>p.seqIdx<=2);
+  let latePenalty=penalties>0&&!earlyPenalty;
+  let pts,explain='';
+  if(totalRoadOuts>=6||(penalties>0&&earlyPenalty)){
+    pts=1;
+    if(totalRoadOuts>=6)explain+=`${totalRoadOuts} sorties de route. `;
+    if(earlyPenalty)explain+=`Pénalité(s) lors des 3 premières séquences.`;
+  } else if(totalRoadOuts>=4||latePenalty){
+    pts=4;
+    if(totalRoadOuts>=4&&totalRoadOuts<=5)explain+=`${totalRoadOuts} sorties de route. `;
+    if(latePenalty)explain+=`Pénalité(s) à partir de la 4e séquence.`;
+  } else if(totalRoadOuts>=2&&penalties===0){
+    pts=7;
+    explain+=`${totalRoadOuts} sortie(s) de route, aucune pénalité.`;
+  } else {
+    pts=10;
+    explain+=`${totalRoadOuts} sortie(s) de route maximum, aucune pénalité.`;
+  }
+  return {pts,explain};
+}
+
+// ===================== NAV =====================
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function v(id){return document.getElementById(id).value.trim();}
+function goS1(){show('s1');}
+
+function goS2(){
+  let c1n=v('c1nom'),c2n=v('c2nom'),c1c=v('c1classe'),c2c=v('c2classe'),
+      c1v=parseFloat(v('c1vma')),c2v=parseFloat(v('c2vma'));
+  if(!c1n||!c2n||!c1c||!c2c||isNaN(c1v)||isNaN(c2v)){alert('Veuillez remplir tous les champs.');return;}
+  st.c[0]={...st.c[0],nom:c1n,classe:c1c,vma:c1v};
+  st.c[1]={...st.c[1],nom:c2n,classe:c2c,vma:c2v};
+  buildDurationsForm();show('s2');
+}
+
+function buildDurationsForm(){
+  let nb=parseInt(v('nbCourses'))||0,z=document.getElementById('durationsZone');
+  z.innerHTML='';if(nb<1)return;
+  let h='<div style="margin-top:8px"><strong>Durée de chaque course (minutes) :</strong><div class="courses-setup">';
+  for(let i=0;i<nb;i++)
+    h+=`<div class="course-input"><label>Course ${i+1} :</label><input type="number" id="dur${i}" value="${st.durations[i]||''}" min="1" max="60" style="width:65px"></div>`;
+  h+='</div></div>';z.innerHTML=h;
+}
+document.getElementById('nbCourses').addEventListener('input',buildDurationsForm);
+
+function goS3(){
+  let nb=parseInt(v('nbCourses')),nf=parseInt(v('nbFrac'));
+  if(!nb||nb<1){alert('Nombre de courses manquant.');return;}
+  if(!nf||nf<1){alert('Nombre de répétitions fractionné manquant.');return;}
+  let durs=[];
+  for(let i=0;i<nb;i++){
+    let d=parseFloat(document.getElementById('dur'+i)?.value);
+    if(!d||d<1){alert(`Durée manquante pour la course ${i+1}.`);return;}
+    durs.push(d*60);
+  }
+  st.nbCourses=nb;st.durations=durs;st.nbFrac=nf;
+  buildSpeedForm();show('s3');
+}
+
+function buildSpeedForm(){
+  let z=document.getElementById('speedZone'),h='';
+  for(let ci=0;ci<2;ci++){
+    h+=`<div class="card mt"><h2>${st.c[ci].nom} (VMA : ${st.c[ci].vma} km/h)</h2><div class="speed-row">`;
+    for(let ri=0;ri<st.nbCourses;ri++)
+      h+=`<div><label>Course ${ri+1} (km/h)</label><input type="number" id="spd_${ci}_${ri}" value="${st.c[ci].speeds[ri]||''}" min="4" max="25" step="0.5" style="width:85px"></div>`;
+    h+='</div></div>';
+  }
+  z.innerHTML=h;
+}
+
+function startSession(){
+  for(let ci=0;ci<2;ci++){
+    st.c[ci].speeds=[];st.c[ci].results=[];
+    for(let ri=0;ri<st.nbCourses;ri++){
+      let s=parseFloat(document.getElementById(`spd_${ci}_${ri}`).value);
+      if(isNaN(s)||s<1){alert(`Vitesse manquante pour ${st.c[ci].nom} course ${ri+1}.`);return;}
+      st.c[ci].speeds.push(s);
+    }
+  }
+  st.turns=[];
+  for(let ri=0;ri<st.nbCourses;ri++){
+    st.turns.push({cIdx:0,raceIdx:ri,isFrac:false,fracRep:-1});
+    st.turns.push({cIdx:1,raceIdx:ri,isFrac:false,fracRep:-1});
+  }
+  for(let f=0;f<st.nbFrac;f++){
+    st.turns.push({cIdx:0,raceIdx:st.nbCourses,isFrac:true,fracRep:f});
+    st.turns.push({cIdx:1,raceIdx:st.nbCourses,isFrac:true,fracRep:f});
+  }
+  st.turnIdx=0;
+  sessionStarted=true;
+  saveState();
+  promptReady();
+}
+
+// ===================== READY =====================
+function promptReady(){
+  let t=st.turns[st.turnIdx];
+  let rLabel=t.isFrac?`Fractionné — rép. ${t.fracRep+1}`:`Course ${t.raceIdx+1}`;
+  document.getElementById('readyMsg').innerHTML=`<strong>${st.c[t.cIdx].nom}</strong><br>${rLabel}<br><br>Es-tu prêt(e) ?`;
+  saveState();
+  show('s4');
+}
+
+function launchRace(){
+  let t=st.turns[st.turnIdx];
+  initCurRace(t);
+  renderDiagram(t);
+  show('s5');
+  startTimer();
+}
+
+// ===================== RACE INIT =====================
+function initCurRace(t){
+  let dur=t.isFrac?60:st.durations[t.raceIdx];
+  let seqDur=t.isFrac?60:90;
+  let totalSeqs=Math.floor(dur/seqDur);
+  let c=st.cur;
+  c.plots=0;c.penalties=0;c.seqPlots=0;c.seqIdx=0;c.totalSeqs=totalSeqs;
+  c.seqRoadOuts=[];c.seqPlotsCounts=[];
+  c.timerSec=seqDur;c._seqDur=seqDur;
+  c.extraMeters=0;c.done=false;c.totalPlots=0;c.penaltyMarks=[];
+  if(c.interval){clearInterval(c.interval);c.interval=null;}
+  document.getElementById('extraMetersZone').style.display='none';
+  let rLabel=t.isFrac?`Fractionné rép. ${t.fracRep+1}`:`Course ${t.raceIdx+1}`;
+  let durStr=t.isFrac?'1 min':`${st.durations[t.raceIdx]/60} min`;
+  document.getElementById('raceTitle').textContent=st.c[t.cIdx].nom;
+  document.getElementById('raceSubtitle').textContent=`${rLabel} — ${durStr}`;
+  let targetPlots=t.isFrac?null:st.c[t.cIdx].speeds[t.raceIdx];
+  document.getElementById('plotsTarget').textContent=t.isFrac?'Objectif : franchir plus de 3 plots':`Objectif : ${targetPlots} plots / séquence`;
+  updateSeqBadge();updateUI();
+}
+
+// ===================== DIAGRAM =====================
+function seqLabel(i){let s=(i+1)*90;let m=Math.floor(s/60),sec=s%60;return sec?`${m}'${String(sec).padStart(2,'0')}`:`${m}'`;}
+
+function renderDiagram(t){
+  let otherIdx=1-t.cIdx;
+  let otherResults=st.c[otherIdx].results;
+  let titleEl=document.getElementById('diagTitle');
+  let contentEl=document.getElementById('diagContent');
+  if(otherResults.length===0){
+    titleEl.textContent=`Bilan : ${st.c[otherIdx].nom}`;
+    contentEl.innerHTML='<div class="diag-nodata">Aucune donnée encore</div>';return;
+  }
+  let res=otherResults[otherResults.length-1];
+  let rLabel=res.isFrac?`Frac. rép.${res.fracRep+1}`:`Course ${res.raceIdx+1}`;
+  titleEl.textContent=`${st.c[otherIdx].nom} — ${rLabel}`;
+  let target=res.targetPlots||0;
+  let nSeqs=res.seqRoadOuts.length;
+  let actuals=res.seqPlotsCounts?[...res.seqPlotsCounts]:res.seqRoadOuts.map(ro=>Math.max(0,target-ro));
+  let maxRow=Math.max(target||1,...actuals,1);
+  let penaltyMarks=res.penaltyMarks||[];
+  let cellW=Math.max(28,Math.floor(220/nSeqs));
+  let cellH=18;
+  let html=`<table style="border-collapse:collapse;font-size:.72em;margin:0 auto">`;
+  for(let row=maxRow;row>=1;row--){
+    html+=`<tr><td style="padding:0 4px 0 0;text-align:right;font-weight:600;color:#333;width:24px;height:${cellH}px;border:none">${row}</td>`;
+    for(let col=0;col<nSeqs;col++){
+      let actual=actuals[col];
+      let filled=actual>=row;
+      let isTarget=target&&row===target;
+      let above=filled&&target&&row>target;
+      let bg=filled?(above?'#2e7d32':(actual>=target?'#1565c0':'#e53935')):'#fff';
+      let borderTop=isTarget?'2px solid #f57f17':'1px solid #bbb';
+      let hasPenalty=penaltyMarks.some(p=>p.seqIdx===col&&p.plotNum===row);
+      let inner=hasPenalty?`<span style="color:${filled?'#fff':'#c62828'};font-weight:900;font-size:1em;line-height:1">✕</span>`:'';
+      html+=`<td style="width:${cellW}px;height:${cellH}px;background:${bg};border:1px solid #bbb;border-top:${borderTop};text-align:center;vertical-align:middle">${inner}</td>`;
+    }
+    html+=`</tr>`;
+  }
+  html+=`<tr><td style="border:none"></td>`;
+  for(let col=0;col<nSeqs;col++)
+    html+=`<td style="text-align:center;font-size:.85em;color:#555;padding-top:3px;border:none">${seqLabel(col)}</td>`;
+  html+=`</tr></table>`;
+  html+=`<div style="font-size:.68em;margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center">`;
+  if(target)html+=`<span style="color:#f57f17;font-weight:700">— objectif (${target} plots)</span>`;
+  html+=`<span><span style="display:inline-block;width:10px;height:10px;background:#1565c0;vertical-align:middle"></span> atteint</span>`;
+  html+=`<span><span style="display:inline-block;width:10px;height:10px;background:#2e7d32;vertical-align:middle"></span> dépassé</span>`;
+  html+=`<span><span style="display:inline-block;width:10px;height:10px;background:#e53935;vertical-align:middle"></span> sous objectif</span>`;
+  html+=`<span><b>✕</b> pénalité</span>`;
+  html+=`</div>`;
+  contentEl.innerHTML=html;
+}
+
+// ===================== TIMER =====================
+function startTimer(){
+  let c=st.cur;
+  c.interval=setInterval(()=>{
+    c.timerSec--;updateTimerDisplay();
+    if(c.timerSec<=0)endSequence();
+  },1000);
+}
+
+function updateTimerDisplay(){
+  let s=st.cur.timerSec,m=Math.floor(s/60),sec=s%60;
+  document.getElementById('timerDisplay').textContent=`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function endSequence(){
+  clearInterval(st.cur.interval);st.cur.interval=null;
+  let t=st.turns[st.turnIdx],c=st.cur;
+  let targetPlots=t.isFrac?null:st.c[t.cIdx].speeds[t.raceIdx];
+  let ro=targetPlots?Math.max(0,targetPlots-c.seqPlots):0;
+  c.seqRoadOuts.push(ro);c.seqPlotsCounts.push(c.seqPlots);
+  c.totalPlots+=c.seqPlots;c.seqIdx++;
+  if(c.seqIdx<c.totalSeqs){
+    c.seqPlots=0;c.timerSec=c._seqDur;
+    updateSeqBadge();updateUI();startTimer();
+  } else {
+    beep3();endRace();
+  }
+}
+
+function endRace(){
+  document.getElementById('extraMetersZone').style.display='block';
+  document.getElementById('extraMeters').value='';
+}
+
+function confirmExtra(){
+  let val=parseInt(document.getElementById('extraMeters').value)||0;
+  st.cur.extraMeters=val;
+  document.getElementById('extraMetersZone').style.display='none';
+  saveRaceResult();showRecap();
+}
+
+function stopRace(){
+  if(!confirm('Terminer la course et passer au coureur suivant ?'))return;
+  clearInterval(st.cur.interval);st.cur.interval=null;
+  let t=st.turns[st.turnIdx],c=st.cur;
+  let targetPlots=t.isFrac?null:st.c[t.cIdx].speeds[t.raceIdx];
+  let ro=targetPlots?Math.max(0,targetPlots-c.seqPlots):0;
+  c.seqRoadOuts.push(ro);c.seqPlotsCounts.push(c.seqPlots);
+  c.totalPlots+=c.seqPlots;c.seqIdx++;
+  beep3();
+  document.getElementById('extraMetersZone').style.display='block';
+  document.getElementById('extraMeters').value='';
+}
+
+// ===================== SAVE RESULT =====================
+function saveRaceResult(){
+  let t=st.turns[st.turnIdx],c=st.cur;
+  let dur=t.isFrac?60:st.durations[t.raceIdx];
+  let totalRoadOuts=c.seqRoadOuts.reduce((a,b)=>a+b,0);
+  let distMeters=(c.totalPlots*25)+c.extraMeters;
+  let realSpeed=(distMeters/1000)/(dur/3600);
+  let targetSpeed=t.isFrac?null:st.c[t.cIdx].speeds[t.raceIdx];
+  st.c[t.cIdx].results.push({
+    cIdx:t.cIdx,raceIdx:t.raceIdx,isFrac:t.isFrac,fracRep:t.fracRep,
+    dur,totalSeqs:c.seqIdx,seqRoadOuts:[...c.seqRoadOuts],totalRoadOuts,
+    plots:c.totalPlots,extraMeters:c.extraMeters,distMeters,realSpeed,
+    penalties:c.penalties,targetSpeed,targetPlots:targetSpeed,
+    roadOutsRecovered:0,seqPlotsCounts:[...c.seqPlotsCounts],penaltyMarks:[...c.penaltyMarks]
+  });
+}
+
+// ===================== RECAP =====================
+function buildRecapHtml(ci,res){
+  let rLabel=res.isFrac?`Fractionné rép. ${res.fracRep+1}`:`Course ${res.raceIdx+1}`;
+  document.getElementById('recapTitle').textContent=`Récap : ${st.c[ci].nom} — ${rLabel}`;
+  let vmaP=st.c[ci].vma;
+  let intensiteReelle=(res.realSpeed/vmaP*100).toFixed(0);
+  let intensitePrevue=res.targetSpeed?(res.targetSpeed/vmaP*100).toFixed(0):null;
+  let targetPlotsTotal=res.targetPlots?res.targetPlots*res.totalSeqs:'—';
+  let html=`<table class="summary-table">
+    <tr><th>Indicateur</th><th>Prévu</th><th>Réel</th></tr>
+    <tr><td>Plots franchis</td><td>${targetPlotsTotal}</td><td class="${res.plots>=(targetPlotsTotal||0)?'ok':'nok'}">${res.plots} (+${res.extraMeters}m)</td></tr>
+    <tr><td>Vitesse (km/h)</td><td>${res.targetSpeed||'—'}</td><td class="${res.targetSpeed&&res.realSpeed>=res.targetSpeed?'ok':'nok'}">${res.realSpeed.toFixed(2)}</td></tr>
+    <tr><td>Intensité (%VMA)</td><td>${intensitePrevue?intensitePrevue+'%':'—'}</td><td>${intensiteReelle}%</td></tr>
+    <tr><td>Sorties de route</td><td>0</td><td class="${res.totalRoadOuts>0?'nok':'ok'}">${res.totalRoadOuts}</td></tr>
+    <tr><td>Pénalités</td><td>0</td><td class="${res.penalties>0?'nok':'ok'}">${res.penalties}</td></tr>
+  </table>`;
+  if(res.isFrac&&res.plots>3){
+    res.roadOutsRecovered=res.plots-3;
+    html+=`<div style="margin-top:8px;padding:8px;background:#e8f5e9;border-radius:8px">🎉 Rattrapage : ${res.roadOutsRecovered} sortie(s) de route récupérée(s) !</div>`;
+  }
+  if(!res.isFrac){
+    let {pts,explain}=calcNote(res.totalRoadOuts,res.penalties,res.penaltyMarks);
+    html+=`<div class="note-box">
+      <div class="score">Note : ${pts} / 10</div>
+      <div class="prof-alert">⚠️ MONTRER LA NOTE AU PROFESSEUR</div>
+      <div class="note-explain">${explain}</div>
+    </div>`;
+  }
+  document.getElementById('recapContent').innerHTML=html;
+}
+
+function showRecap(){
+  let t=st.turns[st.turnIdx];
+  let ci=t.cIdx;
+  let res=st.c[ci].results[st.c[ci].results.length-1];
+  buildRecapHtml(ci,res);
+  st.turnIdx++;
+  saveState();
+  let nextZone=document.getElementById('nextBtnZone');
+  if(st.turnIdx>=st.turns.length){
+    nextZone.innerHTML=`<button class="btn btn-success btn-big" onclick="showFinalSummary()">Voir le récap final →</button>`;
+  } else {
+    nextZone.innerHTML=`<button class="btn btn-primary btn-big" onclick="promptReady()">Coureur suivant →</button>`;
+  }
+  show('s6');
+}
+
+// ===================== UI =====================
+function updateSeqBadge(){
+  let c=st.cur;
+  document.getElementById('seqBadge').textContent=`Séq ${c.seqIdx+1}/${c.totalSeqs}`;
+  document.getElementById('seqInfo').textContent=`Séquence ${c.seqIdx+1} sur ${c.totalSeqs}`;
+}
+function updateUI(){
+  let c=st.cur;
+  document.getElementById('plotsDisplay').textContent=c.seqPlots;
+  document.getElementById('penaltyDisplay').textContent=`Pénalités : ${c.penalties}`;
+  updateTimerDisplay();
+}
+function addPlot(){if(!st.cur.done){st.cur.seqPlots++;updateUI();}}
+function removePlot(){if(!st.cur.done&&st.cur.seqPlots>0){st.cur.seqPlots--;updateUI();}}
+function addPenalty(){if(!st.cur.done){st.cur.penalties++;st.cur.penaltyMarks.push({seqIdx:st.cur.seqIdx,plotNum:st.cur.seqPlots});updateUI();}}
+function removePenalty(){if(!st.cur.done&&st.cur.penalties>0){st.cur.penalties--;st.cur.penaltyMarks.pop();updateUI();}}
+
+// ===================== FINAL =====================
+function showFinalSummary(){
+  for(let ci=0;ci<2;ci++){
+    let toRecover=st.c[ci].results.reduce((a,r)=>a+(r.roadOutsRecovered||0),0);
+    for(let r of st.c[ci].results){
+      if(toRecover<=0)break;
+      let red=Math.min(r.totalRoadOuts,toRecover);
+      r.totalRoadOuts-=red;toRecover-=red;
+    }
+    document.getElementById(`finalC${ci+1}Name`).textContent=st.c[ci].nom;
+    let totalNote=0;
+    let html='<table class="summary-table"><tr><th>Course</th><th>Durée</th><th>Vitesse réelle</th><th>Sorties route</th><th>Note /10</th></tr>';
+    for(let r of st.c[ci].results){
+      let lbl=r.isFrac?`Frac.${r.fracRep+1}`:`C${r.raceIdx+1}`;
+      let dur=r.isFrac?'1 min':`${r.dur/60} min`;
+      let noteStr='—';
+      if(!r.isFrac){let{pts}=calcNote(r.totalRoadOuts,r.penalties,r.penaltyMarks);noteStr=pts;totalNote+=pts;}
+      html+=`<tr><td>${lbl}</td><td>${dur}</td><td>${r.realSpeed.toFixed(2)} km/h</td><td>${r.totalRoadOuts}</td><td>${noteStr}</td></tr>`;
+    }
+    html+=`</table>`;
+    if(st.nbCourses>=2){
+      html+=`<div class="note-box" style="margin-top:10px">
+        <div class="score">Total : ${totalNote} / 20</div>
+        <div class="prof-alert">⚠️ MONTRER LA NOTE AU PROFESSEUR</div>
+      </div>`;
+    }
+    document.getElementById(`finalC${ci+1}`).innerHTML=html;
+  }
+  sessionStarted=false;
+  saveState();
+  show('s7');
+}
+
+// ===================== CSV =====================
+function exportCSV(){
+  let rows=[['Coureur','Classe','VMA','Course','Durée (min)','Vitesse prévue','Vitesse réelle','%VMA réel','Plots franchis','Plots prévus','Sorties de route','Pénalités','Sorties rattrapées','Note /10']];
+  for(let ci=0;ci<2;ci++){
+    for(let r of st.c[ci].results){
+      let lbl=r.isFrac?`Frac ${r.fracRep+1}`:`Course ${r.raceIdx+1}`;
+      let pct=r.realSpeed&&st.c[ci].vma?(r.realSpeed/st.c[ci].vma*100).toFixed(1):'';
+      let pp=r.targetPlots?r.targetPlots*r.totalSeqs:'';
+      let note=r.isFrac?'':calcNote(r.totalRoadOuts,r.penalties,r.penaltyMarks).pts;
+      rows.push([st.c[ci].nom,st.c[ci].classe,st.c[ci].vma,lbl,r.dur/60,r.targetSpeed||'',r.realSpeed.toFixed(2),pct,r.plots,pp,r.totalRoadOuts,r.penalties,r.roadOutsRecovered||0,note]);
+    }
+  }
+  let csv=rows.map(r=>r.join(';')).join('\n');
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`seance_demi_fond_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+}
+
+// ===================== AUDIO =====================
+function beep3(){
+  try{
+    let ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [0,.5,1].forEach(t=>{
+      let o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=880;g.gain.value=1;
+      o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.3);
+    });
+  }catch(e){}
+}
+
+// ===================== INIT =====================
+checkRestoreBanner();
+</script>
+</body>
+</html>
